@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OT Request System</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      background: #f1f5f9;
+      font-family: Arial, sans-serif;
+      color: #172033;
+    }
+    .container {
+      max-width: 520px;
+      margin: auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .header h1 { font-size: 23px; margin-bottom: 6px; }
+    .header p { color: #64748b; margin: 0; }
+    .card {
+      background: white;
+      padding: 26px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px #0000000d;
+    }
+    h2 { font-size: 20px; margin: 0 0 22px; }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 16px 0 7px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      background: white;
+    }
+    textarea { min-height: 95px; resize: vertical; }
+    .times {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    button {
+      width: 100%;
+      margin-top: 24px;
+      padding: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    #message {
+      display: none;
+      margin-top: 18px;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .success { display: block !important; background: #dcfce7; color: #166534; }
+    .error { display: block !important; background: #fee2e2; color: #991b1b; }
+    .footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>AUA STEEL FABRICATION</h1>
+      <p>Overtime Request System</p>
+    </header>
+
+    <section class="card">
+      <h2>Submit OT Request</h2>
+
+      <form id="otForm"
+        action="https://script.google.com/macros/s/AKfycbz6N0-HGUnqBXv8DcAXTgKOkejP0xD2psGYNw5j5grIV9GER96-VxH51LJgD01vcmw/exec"
+        method="POST"
+        target="submitFrame">
+
+        <label for="employeeName">Employee Name</label>
+        <select id="employeeName" name="employeeName" required>
+          <option value="">Loading employees...</option>
+        </select>
+
+        <label for="otDate">OT Date</label>
+        <input type="date" id="otDate" name="otDate" required>
+
+        <div class="times">
+          <div>
+            <label for="startTime">Start Time</label>
+            <input type="time" id="startTime" name="startTime" required>
+          </div>
+          <div>
+            <label for="endTime">End Time</label>
+            <input type="time" id="endTime" name="endTime" required>
+          </div>
+        </div>
+
+        <label for="reason">Reason for Overtime</label>
+        <textarea id="reason" name="reason"
+          placeholder="Please explain the reason for OT..." required></textarea>
+
+        <button id="submitButton" type="submit">SUBMIT OT REQUEST</button>
+      </form>
+
+      <div id="message" role="status"></div>
+      <iframe name="submitFrame" id="submitFrame" style="display:none"></iframe>
+    </section>
+
+    <div class="footer">OT Request System · 2026</div>
+  </main>
+
+  <script>
+    const scriptURL =
+      "https://script.google.com/macros/s/AKfycbz6N0-HGUnqBXv8DcAXTgKOkejP0xD2psGYNw5j5grIV9GER96-VxH51LJgD01vcmw/exec";
+
+    const employeeSelect = document.getElementById("employeeName");
+    const form = document.getElementById("otForm");
+    const button = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+    const frame = document.getElementById("submitFrame");
+
+    function handleEmployees(data) {
+      employeeSelect.innerHTML = '<option value="">Select your name</option>';
+
+      if (!data.employees || !data.employees.length) {
+        employeeSelect.innerHTML =
+          '<option value="">No employees found</option>';
+        return;
+      }
+
+      data.employees.forEach(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        employeeSelect.appendChild(option);
+      });
+    }
+
+    window.handleEmployees = handleEmployees;
+
+    const script = document.createElement("script");
+    script.src = scriptURL + "?callback=handleEmployees";
+    script.onerror = () => {
+      employeeSelect.innerHTML =
+        '<option value="">Unable to load employees</option>';
+    };
+    document.body.appendChild(script);
+
+    let waitingForResponse = false;
+
+    frame.addEventListener("load", () => {
+      if (!waitingForResponse) return;
+
+      waitingForResponse = false;
+      button.disabled = false;
+      button.textContent = "SUBMIT OT REQUEST";
+      message.textContent =
+        "Your request has been sent. Please contact the administrator if you need to confirm its status.";
+      message.className = "success";
+      form.reset();
+    });
+
+    form.addEventListener("submit", () => {
+      waitingForResponse = true;
+      button.disabled = true;
+      button.textContent = "SUBMITTING...";
+      message.className = "";
+      message.style.display = "none";
+    });
+  </script>
+</body>
+</html>
